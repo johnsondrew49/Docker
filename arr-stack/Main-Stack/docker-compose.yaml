@@ -112,13 +112,38 @@ services:
       - SERVER_REGIONS=united kingdom
     restart: unless-stopped
     
-  byparr:
-    image: ghcr.io/thephaseless/byparr:latest
-    restart: unless-stopped
-    init: true
-    build:
-      context: .
-      dockerfile: Dockerfile
-    # Uncomment below to use byparr outside of internal network
+services:
+  tidarr:
+    image: cstaelen/tidarr
+    container_name: "tidarr"
     ports:
-      - "8191:8191"
+      - 8484:8484
+    volumes:
+      - /Docker/tdarr/config:/shared
+      - /nas/Music/Music/:/music
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - PLEX_URL=http://192.168.1.219:32400
+      #- PLEX_PUBLIC_URL=<public_url>  # optional, for frontend links (if different from internal URL)
+      - PLEX_LIBRARY=22
+      - PLEX_TOKEN=shJbzbn6FP97PKyH8Lxd
+      # Plex path to the library root
+      - PLEX_PATH=/nas/Music/Music
+    restart: "unless-stopped"
+
+  nzbget:
+    image: lscr.io/linuxserver/nzbget:latest
+    container_name: nzbget
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - NZBGET_USER=xandn #optional
+      - NZBGET_PASS=Claudiaj22- #optional
+    volumes:
+      - /Docker/nzb/config:/config
+      - /nzb/:/nzb #optional
+    ports:
+      - 6789:6789
+    restart: unless-stopped
